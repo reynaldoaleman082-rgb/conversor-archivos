@@ -25,15 +25,29 @@ nombre, se añade ` (1)`, ` (2)`, etc.
 
 ## Instalación
 
+Primero instala las dependencias de tu distro (tabla más abajo) y luego:
+
 ```bash
+git clone https://github.com/reynaldoaleman082-rgb/conversor-archivos.git
+cd conversor-archivos
 ./install.sh
 ```
 
-Instala en tu usuario, sin `sudo`:
+El script instala en tu usuario, sin `sudo`:
 
 - `~/.local/bin/conversor` y `conversor-cli`
 - Lanzador en el menú de aplicaciones
-- Menús «Convertir con Conversor» en Dolphin
+- Menús «Convertir con Conversor» en Dolphin (KDE)
+
+Si `conversor` no se encuentra, añade `~/.local/bin` al `PATH` y vuelve a entrar
+en tu sesión:
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
+```
+
+No borres la carpeta clonada: los lanzadores apuntan a ella. En escritorios sin
+Dolphin los menús no aparecen, pero el lanzador y la terminal funcionan igual.
 
 Para desinstalar: `./uninstall.sh`
 
@@ -88,19 +102,26 @@ conversor-cli --quality 95 --to webp imagen.png
 conversor-cli --listar
 ```
 
-## Dependencias
+## Dependencias del sistema
 
-En CachyOS / Arch:
+`install.sh` **no instala paquetes del sistema**: solo crea los enlaces, el
+lanzador, los menús y el entorno virtual. Instala antes estos paquetes con tu
+gestor:
 
-```bash
-sudo pacman -S imagemagick ffmpeg libreoffice-fresh poppler ghostscript libarchive libnotify
-```
+| Distro | Comando |
+|---|---|
+| Arch / CachyOS / Manjaro | `sudo pacman -S python python-pip python-gobject gtk4 imagemagick ffmpeg libreoffice-fresh poppler ghostscript libarchive libnotify` |
+| Debian / Ubuntu / Linux Mint | `sudo apt install python3-gi gir1.2-gtk-4.0 python3-venv python3-pip imagemagick ffmpeg libreoffice poppler-utils ghostscript libarchive-tools libnotify-bin` |
+| Fedora | `sudo dnf install python3-gobject gtk4 python3-pip python3-devel ImageMagick ffmpeg libreoffice poppler-utils ghostscript libarchive libnotify` |
+| openSUSE | `sudo zypper install gtk4 typelib-1_0-Gtk-4_0 python3-gobject python3-pip python3-virtualenv ImageMagick ffmpeg libreoffice poppler-tools ghostscript libarchive-tools libnotify-tools` |
 
-`libarchive` aporta `bsdtar`, necesario para extraer RAR y 7Z.
+En otras distros instala los equivalentes: Python 3, GTK4 con introspección
+(`Gtk-4.0`), ImageMagick (`magick` o `convert`), ffmpeg, LibreOffice, poppler,
+ghostscript, `bsdtar` y `notify-send`. `libarchive`/`libarchive-tools` aporta
+`bsdtar`, necesario para extraer RAR y 7Z.
 
 Para «Sin fondo», `install.sh` crea `.venv/` en el proyecto e instala
-`rembg[cpu]` con su modelo. No necesitas `sudo` ni paquetes del sistema
-adicionales.
+`rembg[cpu]` con su modelo u2net (~176 MB). No necesitas `sudo` para esa parte.
 
 ## Limitaciones conocidas
 

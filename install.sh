@@ -8,18 +8,51 @@ APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor/scalable/apps"
 
 echo "Comprobando dependencias…"
+
+# Sugerencia según la distro. No instala nada ni usa sudo.
+sugerir_paquetes() {
+    local id="" like=""
+    if [ -r /etc/os-release ]; then
+        . /etc/os-release
+        id="${ID:-}"
+        like="${ID_LIKE:-}"
+    fi
+    case " $id $like " in
+        *arch*|*cachyos*|*manjaro*)
+            echo "sudo pacman -S python python-pip python-gobject gtk4 imagemagick ffmpeg libreoffice-fresh poppler ghostscript libarchive libnotify"
+            ;;
+        *debian*|*ubuntu*)
+            echo "sudo apt install python3-gi gir1.2-gtk-4.0 python3-venv python3-pip imagemagick ffmpeg libreoffice poppler-utils ghostscript libarchive-tools libnotify-bin"
+            ;;
+        *fedora*)
+            echo "sudo dnf install python3-gobject gtk4 python3-pip python3-devel ImageMagick ffmpeg libreoffice poppler-utils ghostscript libarchive libnotify"
+            ;;
+        *suse*)
+            echo "sudo zypper install gtk4 typelib-1_0-Gtk-4_0 python3-gobject python3-pip python3-virtualenv ImageMagick ffmpeg libreoffice poppler-tools ghostscript libarchive-tools libnotify-tools"
+            ;;
+        *)
+            echo "Instala con tu gestor: python3, GTK4/Gtk-4.0, ImageMagick, ffmpeg, LibreOffice, poppler, ghostscript, bsdtar y libnotify."
+            ;;
+    esac
+}
+
 faltan=()
-for cmd in python3 magick ffmpeg libreoffice pdftoppm pdftotext pdfinfo bsdtar notify-send; do
+for cmd in python3 ffmpeg libreoffice pdftoppm pdftotext pdfinfo bsdtar notify-send; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         faltan+=("$cmd")
     fi
 done
+# ImageMagick 7 usa «magick»; ImageMagick 6 usa «convert».
+if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
+    faltan+=("imagemagick")
+fi
 if ! python3 -c "import gi; gi.require_version('Gtk','4.0')" >/dev/null 2>&1; then
-    faltan+=("python-gobject (GTK4)")
+    faltan+=("python-gobject/GTK4")
 fi
 if [ ${#faltan[@]} -gt 0 ]; then
     echo "AVISO: falta(n): ${faltan[*]}"
-    echo "En Arch/CachyOS se instalan con: sudo pacman -S ghostscript poppler libarchive"
+    echo "Este script no instala paquetes del sistema. Instálalos antes:"
+    echo "  $(sugerir_paquetes)"
 fi
 
 mkdir -p "$BIN" "$APPS" "$ICONS"
