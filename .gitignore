@@ -1,0 +1,36 @@
+# Entornos y dependencias
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+target/
+dist/
+build/
+.next/
+.cache/
+
+# Logs y basura del sistema/editor
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Temporales y respaldos
+*.bak
+*.tmp
+*.orig
+
+# Secretos y credenciales
+.env
+*.key
+*.pem
+id_rsa
+credentials
+*.kdbx
+*.wallet
